@@ -1,0 +1,99 @@
+{
+  "realm": "enterprise-automation",
+  "enabled": true,
+  "sslRequired": "all",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "roles": {
+    "realm": [
+      {
+        "name": "authority-initializer"
+      },
+      {
+        "name": "configuration-registrar"
+      },
+      {
+        "name": "configuration-approver"
+      },
+      {
+        "name": "configuration-activator"
+      },
+      {
+        "name": "authority-reader"
+      },
+      {
+        "name": "audit-reader"
+      },
+      {
+        "name": "review-registrar"
+      },
+      {
+        "name": "review-approver"
+      },
+      {
+        "name": "review-rejector"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "enterprise-admin",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "redirectUris": [
+        "http://127.0.0.1:8765/callback"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "authority-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "enterprise-authority",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "authority-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "authority_roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "scopeMappings": [
+    {
+      "client": "enterprise-admin",
+      "roles": [
+        "authority-initializer",
+        "configuration-registrar",
+        "configuration-approver",
+        "configuration-activator",
+        "authority-reader",
+        "audit-reader",
+        "review-registrar",
+        "review-approver",
+        "review-rejector"
+      ]
+    }
+  ]
+}

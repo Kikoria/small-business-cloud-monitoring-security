@@ -1,0 +1,54 @@
+{
+    "schema_version":  1,
+    "execution":  {
+                      "enabled":  false,
+                      "mode":  "dry_run",
+                      "require_fresh_enrollment":  true,
+                      "require_scan_authorization":  true,
+                      "require_exact_target_scope":  true,
+                      "require_valid_resource_binding":  true,
+                      "require_audit_intent":  true,
+                      "prevent_duplicate_submission":  true,
+                      "retry_uncertain_submission":  false
+                  },
+    "provisioning":  {
+                         "enabled":  false,
+                         "automatic_targets":  false,
+                         "automatic_tasks":  false,
+                         "automatic_deletion":  false,
+                         "adopt_existing_resources":  false,
+                         "require_managed_resource_ownership":  true
+                     },
+    "scheduling":  {
+                       "enabled":  false,
+                       "provider":  "external",
+                       "timezone":  "America/Chicago",
+                       "frequency":  "daily",
+                       "start_time":  "02:00",
+                       "missed_occurrence_action":  "skip",
+                       "require_fresh_enrollment_per_batch":  true
+                   },
+    "concurrency":  {
+                        "max_active_assessments":  1,
+                        "max_active_assessments_per_endpoint":  1,
+                        "prevent_overlapping_target_scope":  true
+                    },
+    "inventory":  {
+                      "require_global_visibility":  true,
+                      "unmanaged_resource_action":  "evaluate_conflicts",
+                      "unknown_resource_ownership_action":  "withhold_affected_assessment"
+                  },
+    "failure_handling":  {
+                             "endpoint_failure":  "continue_independent_endpoints",
+                             "uncertain_submission":  "withhold_affected_scope",
+                             "invalid_policy":  "abort_workflow",
+                             "unavailable_audit":  "abort_workflow",
+                             "untrusted_global_inventory":  "abort_workflow"
+                         },
+    "profile_selection":  {
+                              "default_profile":  "standard-network-assessment",
+                              "operating_system_overrides":  {
+
+                                                             }
+                          }
+}

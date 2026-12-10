@@ -1,0 +1,29 @@
+{
+  "authority-initializer": [
+    "authority.initialize"
+  ],
+  "configuration-registrar": [
+    "configuration.register"
+  ],
+  "configuration-approver": [
+    "configuration.approve"
+  ],
+  "configuration-activator": [
+    "configuration.activate"
+  ],
+  "authority-reader": [
+    "authority.read"
+  ],
+  "audit-reader": [
+    "authority.audit.read"
+  ],
+  "review-registrar": [
+    "greenbone.permission.review.register"
+  ],
+  "review-approver": [
+    "greenbone.permission.review.approve"
+  ],
+  "review-rejector": [
+    "greenbone.permission.review.reject"
+  ]
+}

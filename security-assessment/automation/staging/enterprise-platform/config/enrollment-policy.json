@@ -1,0 +1,46 @@
+{
+    "schema_version":  1,
+    "discovery":  {
+                      "enabled":  true,
+                      "supported_operating_systems":  [
+                                                          "windows",
+                                                          "linux"
+                                                      ],
+                      "address_families":  [
+                                               "ipv4"
+                                           ]
+                  },
+    "identity":  {
+                     "require_stable_endpoint_id":  true,
+                     "require_unique_endpoint_id":  true,
+                     "require_unique_address_within_scope":  true,
+                     "require_hostname":  true,
+                     "require_operating_system":  true,
+                     "address_change_action":  "require_revalidation",
+                     "identity_conflict_action":  "quarantine"
+                 },
+    "networks":  {
+                     "approved":  [
+                                      "192.168.86.0/24"
+                                  ]
+                 },
+    "authorization":  {
+                          "mode":  "manual",
+                          "automatic_approval_enabled":  false,
+                          "default_scan_authorized":  false,
+                          "require_approved_network":  true,
+                          "explicit_denial_overrides_approval":  true,
+                          "pending_exception_overrides_automatic_approval":  true
+                      },
+    "freshness":  {
+                      "max_sample_age_seconds":  120,
+                      "max_collection_age_seconds":  600,
+                      "max_enrollment_age_seconds":  3600
+                  },
+    "failure_handling":  {
+                             "stale_endpoint":  "withhold_endpoint",
+                             "conflicting_endpoint":  "quarantine_endpoint",
+                             "invalid_global_configuration":  "abort_workflow",
+                             "unavailable_inventory":  "abort_workflow"
+                         }
+}

@@ -1,0 +1,11 @@
+
+[Unit]
+Description=Update Prometheus endpoint network inventory
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=prometheus
+Group=prometheus
+ExecStart=/usr/bin/python3 /usr/local/bin/update-endpoint-network.py

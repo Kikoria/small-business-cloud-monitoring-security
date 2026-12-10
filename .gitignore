@@ -1,0 +1,66 @@
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.kdbx
+secrets/
+/credentials/
+
+# Runtime state
+state/
+output/
+backups/
+logs/
+history/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Operational identities and registries
+identity.json
+approved-endpoints.json
+latest-successful-enrollment.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Runtime archives and installation binaries
+*.zip
+*.tar
+*.tar.gz
+*.msi
+*.iso
+*.vhdx
+
+# Editors and operating systems
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Temporary files
+*.tmp
+*.bak
+~$*
+
+# Preserve scheduler regression source
+!/security-assessment/automation/staging/enterprise-platform/state/
+/security-assessment/automation/staging/enterprise-platform/state/*
+!/security-assessment/automation/staging/enterprise-platform/state/scheduler-runtime/
+/security-assessment/automation/staging/enterprise-platform/state/scheduler-runtime/*
+!/security-assessment/automation/staging/enterprise-platform/state/scheduler-runtime/test-stage5-runtime-recovery-v2.py
+!/security-assessment/automation/staging/enterprise-platform/state/scheduler-runtime/test-stage5-runtime-recovery.py
+!/security-assessment/automation/staging/enterprise-platform/state/scheduler-runtime/test-stage5-scheduled-task.py

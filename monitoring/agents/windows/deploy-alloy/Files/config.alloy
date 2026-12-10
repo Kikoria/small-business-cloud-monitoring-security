@@ -1,0 +1,31 @@
+prometheus.scrape "windows_exporter" {
+  targets = [{
+    "__address__" = "127.0.0.1:9182",
+    "instance"    = constants.hostname,
+    "job"         = "windows",
+  }]
+
+  scrape_interval = "15s"
+
+  forward_to = [
+    prometheus.remote_write.cloud.receiver,
+  ]
+}
+
+prometheus.remote_write "cloud" {
+  external_labels = {
+    customer_id = "development-lab",
+    environment = "development",
+    os          = "windows",
+  }
+
+   endpoint {
+    url = "https://prometheus-prod-66-prod-us-east-3.grafana.net/api/prom/push"
+
+    basic_auth {
+      username = "3697515"
+      password_file = "C:/ProgramData/GrafanaLabs/Alloy/secrets/grafana-cloud-token.txt"
+    }
+  }
+}
+

@@ -1,0 +1,33 @@
+{
+    "schema_version":  1,
+    "profiles":  [
+                     {
+                         "profile_id":  "standard-network-assessment",
+                         "enabled":  true,
+                         "description":  "Standard unauthenticated network vulnerability assessment",
+                         "supported_operating_systems":  [
+                                                             "windows",
+                                                             "linux"
+                                                         ],
+                         "scanner":  {
+                                         "name":  "OpenVAS Default",
+                                         "resolution":  "unique_inventory_match"
+                                     },
+                         "scan_configuration":  {
+                                                    "name":  "Full and fast",
+                                                    "resolution":  "unique_inventory_match"
+                                                },
+                         "target":  {
+                                        "port_list":  "All IANA assigned TCP",
+                                        "alive_test":  "Consider Alive",
+                                        "max_hosts_per_target":  1,
+                                        "allow_excluded_hosts":  false
+                                    },
+                         "authentication":  {
+                                                "enabled":  false,
+                                                "credential_reference":  null
+                                            },
+                         "native_schedule_enabled":  false
+                     }
+                 ]
+}

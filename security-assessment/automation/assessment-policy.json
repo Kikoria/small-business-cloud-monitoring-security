@@ -1,0 +1,37 @@
+{
+    "schema_version":  1,
+    "execution_mode":  "dry_run",
+    "assessment_execution_enabled":  false,
+    "max_enrollment_age_seconds":  3600,
+    "max_sample_age_seconds":  120,
+    "max_collection_age_seconds":  600,
+    "require_fresh_enrollment":  true,
+    "require_exact_target_hosts":  true,
+    "require_no_native_schedule":  true,
+    "assessments":  [
+                        {
+                            "enabled":  true,
+                            "hostname":  "KIKORIO",
+                            "ip":  "192.168.86.225",
+                            "os":  "windows",
+                            "target_name":  "Windows-Monitoring-Host",
+                            "target_id":  "ac4702b0-a8d1-4e45-8d93-6126326270f9",
+                            "task_name":  "Windows-Monitoring-Host-Initial-Scan",
+                            "task_id":  "67ef1dbf-7a71-40a9-97ca-9916d7887c92",
+                            "scan_config_name":  "Full and fast",
+                            "scan_config_id":  "daba56c8-73ec-11df-a475-002264764cea",
+                            "scanner_name":  "OpenVAS Default",
+                            "scanner_id":  "08b69003-5fc2-4037-a479-93b440211c73",
+                            "expected_hosts":  [
+                                                   "192.168.86.225"
+                                               ],
+                            "expected_excluded_hosts":  [
+
+                                                        ],
+                            "expected_max_hosts":  1,
+                            "allowed_task_statuses":  [
+                                                          "Done"
+                                                      ]
+                        }
+                    ]
+}

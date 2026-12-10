@@ -1,0 +1,456 @@
+
+$ErrorActionPreference = "Stop"
+$ExitCode = 1
+$OriginalLocation = Get-Location
+$PowerShellExecutable = Join-Path $PSHOME "powershell.exe"
+
+# ==========================================
+# CENTRALIZED ENDPOINT ENROLLMENT CONTROLLER
+# Phase 5: Audit History
+# Manual execution only
+# ==========================================
+
+$ProjectPath = "C:\greenbone-openvas"
+$AutomationPath = Join-Path $ProjectPath "automation"
+$OutputPath = Join-Path $AutomationPath "output"
+$HistoryPath = Join-Path $OutputPath "history"
+
+$EnrollmentScript = Join-Path $AutomationPath "Get-EndpointEnrollment.ps1"
+$ExporterScript = Join-Path $AutomationPath "export_greenbone_targets.py"
+$ReconciliationScript = Join-Path $AutomationPath "Get-GreenboneReconciliation.ps1"
+
+$EnrollmentReport = Join-Path $AutomationPath "endpoint-enrollment-report.csv"
+$GreenboneInventory = Join-Path $OutputPath "greenbone-targets.json"
+$ReconciliationReport = Join-Path $OutputPath "greenbone-reconciliation-report.csv"
+
+# Unique audit run identifier
+$RunID = Get-Date -Format "yyyyMMdd-HHmmss-fff"
+$RunDirectory = Join-Path $HistoryPath $RunID
+
+$Started = Get-Date
+
+$Metadata = [ordered]@{
+    run_id = $RunID
+    started_at = $Started.ToString("o")
+    completed_at = $null
+    duration_seconds = $null
+    execution_mode = "manual"
+    grafana_access = "read_only"
+    greenbone_access = "read_only"
+    target_creation_enabled = $false
+    scanning_enabled = $false
+    status = "RUNNING"
+
+    stages = [ordered]@{
+        grafana_inventory = "PENDING"
+        greenbone_inventory = "PENDING"
+        reconciliation = "PENDING"
+    }
+
+    summary = [ordered]@{
+        discovered_endpoints = 0
+        approved_endpoints = 0
+        pending_endpoints = 0
+        existing_targets = 0
+        missing_targets = 0
+        unauthorized_endpoints = 0
+        duplicate_targets = 0
+    }
+}
+
+function Invoke-CheckedChildScript {
+    param(
+        [Parameter(Mandatory)]
+        [string]$ScriptPath
+    )
+
+    if (-not (Test-Path -LiteralPath $ScriptPath -PathType Leaf)) {
+        throw "Required child script missing: $ScriptPath"
+    }
+
+    & $PowerShellExecutable `
+        -NoProfile `
+        -NonInteractive `
+        -ExecutionPolicy Bypass `
+        -File $ScriptPath
+
+    $ChildExitCode = $LASTEXITCODE
+
+    if ($ChildExitCode -ne 0) {
+        throw "Child script failed: $ScriptPath (exit $ChildExitCode)"
+    }
+}
+
+function Save-AuditMetadata {
+    $Metadata |
+        ConvertTo-Json -Depth 8 |
+        Set-Content `
+            -LiteralPath (Join-Path $RunDirectory "run-metadata.json") `
+            -Encoding UTF8
+}
+
+function Save-AuditSnapshot {
+    param(
+        [string]$Source,
+        [string]$Destination
+    )
+
+    if (-not (Test-Path -LiteralPath $Source -PathType Leaf)) {
+        throw "Expected audit source is missing: $Source"
+    }
+
+    Copy-Item -LiteralPath $Source -Destination $Destination -Force
+}
+
+# Shared execution lock used by enrollment and provisioning.
+$LockPath = Join-Path $AutomationPath `
+    "greenbone-target-provisioning.lock"
+
+$LockHandle = $null
+
+try {
+    $LockHandle = [System.IO.File]::Open(
+        $LockPath,
+        [System.IO.FileMode]::OpenOrCreate,
+        [System.IO.FileAccess]::ReadWrite,
+        [System.IO.FileShare]::None
+    )
+}
+catch {
+    Write-Host "ENROLLMENT BLOCKED: Unable to acquire shared execution lock." `
+        -ForegroundColor Red
+
+    Write-Host $_.Exception.Message -ForegroundColor Red
+
+    exit 1
+}
+try {
+
+New-Item -ItemType Directory -Path $RunDirectory -Force |
+    Out-Null
+
+Write-Host "`n==========================================" -ForegroundColor Cyan
+Write-Host " CENTRALIZED ENDPOINT ENROLLMENT" -ForegroundColor Cyan
+Write-Host " PHASE 5: AUDIT HISTORY" -ForegroundColor Cyan
+Write-Host "==========================================" -ForegroundColor Cyan
+
+Write-Host "Audit Run ID: $RunID"
+Write-Host "Audit Directory: $RunDirectory"
+
+Save-AuditMetadata
+
+    # Validate required scripts.
+    foreach ($File in @(
+        $EnrollmentScript,
+        $ExporterScript,
+        $ReconciliationScript
+    )) {
+        if (-not (Test-Path -LiteralPath $File -PathType Leaf)) {
+            throw "Required script missing: $File"
+        }
+    }
+
+    New-Item -ItemType Directory -Path $OutputPath -Force |
+        Out-Null
+
+    Set-Location $ProjectPath
+
+    # Remove previous current snapshots to prevent stale reuse.
+    foreach ($Report in @(
+        $EnrollmentReport,
+        $GreenboneInventory,
+        $ReconciliationReport
+    )) {
+        if (Test-Path -LiteralPath $Report) {
+            Remove-Item -LiteralPath $Report -Force -ErrorAction Stop
+        }
+
+        if (Test-Path -LiteralPath $Report) {
+            throw "Previous report could not be removed: $Report"
+        }
+    }
+
+    # ======================================
+    # STAGE 1: GRAFANA INVENTORY
+    # ======================================
+
+    Write-Host "`n[1/3] Retrieving Grafana inventory..." -ForegroundColor Cyan
+
+    Invoke-CheckedChildScript -ScriptPath $EnrollmentScript
+
+    if (-not (Test-Path $EnrollmentReport -PathType Leaf)) {
+        throw "Grafana enrollment report was not generated."
+    }
+
+    Save-AuditSnapshot `
+        -Source $EnrollmentReport `
+        -Destination (Join-Path $RunDirectory "enrollment.csv")
+
+    $Endpoints = @(Import-Csv -LiteralPath $EnrollmentReport)
+
+    if ($Endpoints.Count -eq 0) {
+        throw "Enrollment report is empty."
+    }
+
+    $Metadata.summary.discovered_endpoints = $Endpoints.Count
+    $Metadata.summary.approved_endpoints = @(
+        $Endpoints | Where-Object {
+            $_.EnrollmentStatus -in @("APPROVED", "AUTO_APPROVED")
+        }
+    ).Count
+
+    $Metadata.summary.pending_endpoints = @(
+        $Endpoints | Where-Object EnrollmentStatus -eq "PENDING_APPROVAL"
+    ).Count
+
+    $Metadata.stages.grafana_inventory = "SUCCESS"
+
+    Save-AuditMetadata
+
+    Write-Host "PASS: Grafana inventory archived." -ForegroundColor Green
+
+    # ======================================
+    # STAGE 2: GREENBONE INVENTORY
+    # ======================================
+
+    Write-Host "`n[2/3] Retrieving Greenbone targets..." -ForegroundColor Cyan
+    Write-Host "Enter Greenbone credentials when prompted."
+
+    & docker compose run --rm --no-deps -it `
+        -v "${AutomationPath}:/automation:ro" `
+        -v "${OutputPath}:/output" `
+        gvm-tools python3 /automation/export_greenbone_targets.py
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Greenbone inventory retrieval failed."
+    }
+
+    if (-not (Test-Path $GreenboneInventory -PathType Leaf)) {
+        throw "Greenbone JSON inventory was not generated."
+    }
+
+    $Inventory = Get-Content $GreenboneInventory -Raw |
+        ConvertFrom-Json -ErrorAction Stop
+
+    if ($null -eq $Inventory.targets) {
+        throw "Greenbone inventory has no targets collection."
+    }
+
+    Save-AuditSnapshot `
+        -Source $GreenboneInventory `
+        -Destination (Join-Path $RunDirectory "greenbone-targets.json")
+
+    $Metadata.stages.greenbone_inventory = "SUCCESS"
+
+    Save-AuditMetadata
+
+    Write-Host "PASS: Greenbone inventory archived." -ForegroundColor Green
+
+    # ======================================
+    # STAGE 3: RECONCILIATION
+    # ======================================
+
+    Write-Host "`n[3/3] Running reconciliation..." -ForegroundColor Cyan
+
+    Invoke-CheckedChildScript -ScriptPath $ReconciliationScript
+
+    if (-not (Test-Path $ReconciliationReport -PathType Leaf)) {
+        throw "Reconciliation report was not generated."
+    }
+
+    Save-AuditSnapshot `
+        -Source $ReconciliationReport `
+        -Destination (Join-Path $RunDirectory "reconciliation.csv")
+
+    $Results = @(Import-Csv -LiteralPath $ReconciliationReport)
+
+    if ($Results.Count -eq 0) {
+        throw "Reconciliation report is empty."
+    }
+
+    if ($Results.Count -ne $Endpoints.Count) {
+        throw "Enrollment and reconciliation record counts differ."
+    }
+
+    $Metadata.summary.existing_targets = @(
+        $Results | Where-Object GreenboneStatus -eq "TARGET_EXISTS"
+    ).Count
+
+    $Metadata.summary.missing_targets = @(
+        $Results | Where-Object GreenboneStatus -eq "TARGET_MISSING"
+    ).Count
+
+    $Metadata.summary.unauthorized_endpoints = @(
+        $Results | Where-Object GreenboneStatus -eq "NOT_AUTHORIZED"
+    ).Count
+
+    $Metadata.summary.duplicate_targets = @(
+        $Results | Where-Object GreenboneStatus -eq "DUPLICATE_TARGETS"
+    ).Count
+
+    $Metadata.stages.reconciliation = "SUCCESS"
+
+    Write-Host "`nPASS: Reconciliation archived." -ForegroundColor Green
+
+    $Finished = Get-Date
+
+    $Metadata.completed_at = $Finished.ToString("o")
+    $Metadata.duration_seconds = [math]::Round(
+        ($Finished - $Started).TotalSeconds, 2
+    )
+
+    $AuditFiles = @(
+        "enrollment.csv",
+        "greenbone-targets.json",
+        "reconciliation.csv",
+        "run-metadata.json"
+    )
+
+    foreach ($FileName in $AuditFiles) {
+        $FilePath = Join-Path $RunDirectory $FileName
+
+        if (-not (Test-Path -LiteralPath $FilePath -PathType Leaf)) {
+            throw "Required audit file missing: $FileName"
+        }
+
+        if ((Get-Item -LiteralPath $FilePath).Length -eq 0) {
+            throw "Required audit file is empty: $FileName"
+        }
+    }
+
+    $Metadata.status = "SUCCESS"
+
+    Save-AuditMetadata
+
+    $FileHashes = foreach ($FileName in $AuditFiles) {
+        $FilePath = Join-Path $RunDirectory $FileName
+
+        $File = Get-Item -LiteralPath $FilePath
+        $Hash = Get-FileHash -LiteralPath $FilePath -Algorithm SHA256
+
+        [PSCustomObject]@{
+            file = $FileName
+            algorithm = "SHA256"
+            hash = $Hash.Hash
+            size_bytes = $File.Length
+        }
+    }
+
+    $Manifest = [ordered]@{
+        manifest_version = 1
+        run_id = $RunID
+        generated_at = (Get-Date).ToString("o")
+        hash_algorithm = "SHA256"
+        files = @($FileHashes)
+    }
+
+    $ManifestPath = Join-Path $RunDirectory "manifest.json"
+
+    $Manifest |
+        ConvertTo-Json -Depth 5 |
+        Set-Content -LiteralPath $ManifestPath -Encoding UTF8
+
+    $SavedManifest = Get-Content -LiteralPath $ManifestPath -Raw |
+        ConvertFrom-Json
+
+    if ($SavedManifest.run_id -ne $RunID) {
+        throw "Audit manifest run identity mismatch."
+    }
+
+    if (@($SavedManifest.files).Count -ne $AuditFiles.Count) {
+        throw "Audit manifest file count mismatch."
+    }
+
+    foreach ($Entry in $SavedManifest.files) {
+        $FilePath = Join-Path $RunDirectory $Entry.file
+        $ActualHash = (Get-FileHash -LiteralPath $FilePath).Hash
+
+        if ($ActualHash -ne $Entry.hash) {
+            throw "Audit manifest hash mismatch: $($Entry.file)"
+        }
+    }
+
+    Write-Host "PASS: Audit integrity manifest verified." -ForegroundColor Green
+
+    $IndexScript = Join-Path $AutomationPath "Update-GreenboneAuditIndex.ps1"
+
+    Invoke-CheckedChildScript -ScriptPath $IndexScript
+
+    Write-Host "PASS: Central audit index updated." -ForegroundColor Green
+
+    Write-Host "`n===== ENROLLMENT CONTROLLER COMPLETED =====" -ForegroundColor Green
+
+    Write-Host "Audit Run ID: $RunID"
+    Write-Host "Duration: $($Metadata.duration_seconds) seconds"
+    Write-Host "Discovered endpoints: $($Metadata.summary.discovered_endpoints)"
+    Write-Host "Approved endpoints: $($Metadata.summary.approved_endpoints)"
+    Write-Host "Pending endpoints: $($Metadata.summary.pending_endpoints)"
+    Write-Host "Existing targets: $($Metadata.summary.existing_targets)"
+    Write-Host "Missing targets: $($Metadata.summary.missing_targets)"
+    Write-Host "Unauthorized endpoints: $($Metadata.summary.unauthorized_endpoints)"
+    Write-Host "Duplicate targets: $($Metadata.summary.duplicate_targets)"
+    Write-Host "Audit directory: $RunDirectory"
+
+    $ExitCode = 0
+}
+catch {
+    $ExitCode = 1
+
+    $Metadata.status = "FAILED"
+    $Metadata.failure_reason = $_.Exception.Message
+    $Metadata.completed_at = (Get-Date).ToString("o")
+    $Metadata.duration_seconds = [math]::Round(
+        ((Get-Date) - $Started).TotalSeconds, 2
+    )
+
+    foreach ($Stage in @(
+        "grafana_inventory",
+        "greenbone_inventory",
+        "reconciliation"
+    )) {
+        if ($Metadata.stages[$Stage] -eq "PENDING") {
+            $Metadata.stages[$Stage] = "NOT_COMPLETED"
+        }
+    }
+
+    Write-Host "`nCONTROLLER FAILED: $($_.Exception.Message)" -ForegroundColor Red
+
+    try {
+        if (Test-Path -LiteralPath $RunDirectory -PathType Container) {
+
+            $FailedManifest = Join-Path $RunDirectory "manifest.json"
+
+            if (Test-Path -LiteralPath $FailedManifest) {
+                Remove-Item -LiteralPath $FailedManifest -Force
+            }
+
+            Save-AuditMetadata
+        }
+    }
+    catch {
+        Write-Warning "Failed to finalize failure metadata: $($_.Exception.Message)"
+    }
+
+    try {
+        $IndexScript = Join-Path $AutomationPath "Update-GreenboneAuditIndex.ps1"
+
+        if (Test-Path -LiteralPath $IndexScript -PathType Leaf) {
+            Invoke-CheckedChildScript -ScriptPath $IndexScript
+        }
+    }
+    catch {
+        Write-Warning "Failed to refresh audit index after controller failure."
+    }
+}
+finally {
+    if ($null -ne $LockHandle) {
+        $LockHandle.Dispose()
+        $LockHandle = $null
+
+        Write-Host "Shared execution lock released."
+    }
+
+    Set-Location -LiteralPath $OriginalLocation.Path
+}
+
+exit $ExitCode

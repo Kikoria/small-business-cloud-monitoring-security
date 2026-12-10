@@ -1,0 +1,48 @@
+{
+    "schema_version":  1,
+    "captured_at":  "2026-12-04T05:22:05.9963072+00:00",
+    "purpose":  "enterprise-platform-development",
+    "production_root":  "C:\\greenbone-openvas\\automation",
+    "files":  [
+                  {
+                      "path":  "C:\\greenbone-openvas\\automation\\approved-endpoints.json",
+                      "sha256":  "D799D1CFF7F76B2F0858398D4897F5972BF20884C8480143B21DB5BCD55DD2A8"
+                  },
+                  {
+                      "path":  "C:\\greenbone-openvas\\automation\\assessment-policy.json",
+                      "sha256":  "9A303A554FF1B9CE029E86432D92F84118E1F3CED52512854364F2E0EDE0B6EF"
+                  },
+                  {
+                      "path":  "C:\\greenbone-openvas\\automation\\create_greenbone_targets.py",
+                      "sha256":  "39BC024D4B5CD61AD7C8A73F14D43B485810BAFFCB412949ABB10564B808814D"
+                  },
+                  {
+                      "path":  "C:\\greenbone-openvas\\automation\\Get-EndpointEnrollment.ps1",
+                      "sha256":  "5940F60FD15580F962206DB78CFCE11F43CD8534B264D979F74C0F9CD327F798"
+                  },
+                  {
+                      "path":  "C:\\greenbone-openvas\\automation\\greenbone_run_reference.py",
+                      "sha256":  "F4BDEDB72BFA48ED0270EA8058B50F60CB98697B4A8A2F9872C0C7B24B930FF5"
+                  },
+                  {
+                      "path":  "C:\\greenbone-openvas\\automation\\invoke_greenbone_assessments.py",
+                      "sha256":  "56467DF11AE7A918DACC68C56DB1925B3008455EF0511C131D1609A172684B7E"
+                  },
+                  {
+                      "path":  "C:\\greenbone-openvas\\automation\\Invoke-EndpointEnrollment.ps1",
+                      "sha256":  "2992A3735C1E1F81BD45B00D1129E44FDB4DFA54C16CF4D803ABFE18050E9C44"
+                  },
+                  {
+                      "path":  "C:\\greenbone-openvas\\automation\\Invoke-GreenboneAssessment.ps1",
+                      "sha256":  "7344FDF86E420015323757E77362916D6D67B064FDAA8C6309E68D78249BBF93"
+                  },
+                  {
+                      "path":  "C:\\greenbone-openvas\\automation\\Invoke-GreenboneAssessmentWorkflow.ps1",
+                      "sha256":  "3ACF2BD4606B54CC69CBB56A4FD78CB0FB3D9D04F83AFCC93432794751219914"
+                  },
+                  {
+                      "path":  "C:\\greenbone-openvas\\automation\\Invoke-GreenboneTargetProvisioning.ps1",
+                      "sha256":  "48EC3678611D58C2C62EB7502336101938FC66D04E91DB4EF98014884BAA1F80"
+                  }
+              ]
+}

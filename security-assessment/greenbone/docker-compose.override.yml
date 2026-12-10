@@ -1,0 +1,4 @@
+services:
+  openvasd:
+    volumes:
+      - vt_data_vol:/var/lib/openvas/plugins:ro

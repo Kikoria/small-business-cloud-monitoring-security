@@ -1,0 +1,68 @@
+[
+    {
+        "expected_exit":  7,
+        "assessment_reached":  false,
+        "name":  "EnrollmentFailure",
+        "expected_reason":  "Endpoint enrollment failed."
+    },
+    {
+        "expected_exit":  1,
+        "assessment_reached":  false,
+        "name":  "AmbiguousRunId",
+        "expected_reason":  "Enrollment output run identity is ambiguous."
+    },
+    {
+        "expected_exit":  1,
+        "assessment_reached":  false,
+        "name":  "MissingEnrollmentMarker",
+        "expected_reason":  "Enrollment publication success marker missing."
+    },
+    {
+        "expected_exit":  1,
+        "assessment_reached":  false,
+        "name":  "MismatchedPublication",
+        "expected_reason":  "Publication does not match child enrollment run."
+    },
+    {
+        "expected_exit":  1,
+        "assessment_reached":  false,
+        "name":  "FailedPublication",
+        "expected_reason":  "Enrollment publication is not SUCCESS."
+    },
+    {
+        "expected_exit":  1,
+        "assessment_reached":  false,
+        "name":  "StalePublication",
+        "expected_reason":  "Enrollment publication freshness rejected."
+    },
+    {
+        "expected_exit":  1,
+        "assessment_reached":  false,
+        "name":  "UnchangedPublication",
+        "expected_reason":  "Enrollment publication was not refreshed."
+    },
+    {
+        "expected_exit":  9,
+        "assessment_reached":  true,
+        "name":  "AssessmentFailure",
+        "expected_reason":  "Assessment controller rejected execution."
+    },
+    {
+        "expected_exit":  1,
+        "assessment_reached":  true,
+        "name":  "MissingAssessmentMarker",
+        "expected_reason":  "Required assessment result marker missing."
+    },
+    {
+        "expected_exit":  1,
+        "assessment_reached":  true,
+        "name":  "ChangedPublication",
+        "expected_reason":  "Enrollment publication changed during workflow."
+    },
+    {
+        "expected_exit":  0,
+        "assessment_reached":  true,
+        "name":  "Success",
+        "expected_reason":  null
+    }
+]

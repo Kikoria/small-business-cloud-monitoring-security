@@ -1,0 +1,21 @@
+{
+    "schema_version":  1,
+    "organization":  {
+                         "customer_id":  "development-lab",
+                         "environment":  "development"
+                     },
+    "inventory":  {
+                      "scope_labels":  {
+                                           "customer_id":  "development-lab",
+                                           "environment":  "development"
+                                       },
+                      "identity_metric":  "endpoint_network_info",
+                      "collection_timestamp_metric":  "endpoint_network_observed_timestamp_seconds",
+                      "identity_labels":  {
+                                              "endpoint_id":  "endpoint_id",
+                                              "hostname":  "hostname",
+                                              "address":  "ip",
+                                              "operating_system":  "os"
+                                          }
+                  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mode": "dry_run",
+  "inventory": {
+    "credential_reference_source": "deployment.greenbone.credentials.inventory",
+    "role_name": "Enterprise Inventory Reader",
+    "allowed_commands": [
+      "authenticate",
+      "get_version",
+      "get_scanners",
+      "get_configs",
+      "get_port_lists",
+      "get_targets",
+      "get_tasks",
+      "get_schedules",
+      "get_feeds"
+    ],
+    "ownership_scope": {
+      "strategy": "explicit_owner_approval",
+      "approved_owner_ids": [],
+      "automatic_owner_approval": false,
+      "global_super_allowed": false
+    },
+    "require_independent_inventory": true,
+    "require_effective_access_validation": true
+  },
+  "application": {
+    "enabled": false,
+    "require_explicit_approval": true,
+    "automatic_permission_removal": false,
+    "automatic_privilege_elevation": false
+  }
+}

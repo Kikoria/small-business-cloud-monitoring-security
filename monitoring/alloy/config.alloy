@@ -1,0 +1,43 @@
+﻿// ============================================
+// GRAFANA CLOUD CONNECTION
+// ============================================
+
+prometheus.remote_write "cloud" {
+  external_labels = {
+    customer_id = sys.env("CUSTOMER_ID"),
+    environment = sys.env("ENVIRONMENT"),
+  }
+
+  endpoint {
+    url = sys.env("PROMETHEUS_REMOTE_WRITE_URL")
+
+    basic_auth {
+      username = sys.env("PROMETHEUS_USERNAME")
+      password = sys.env("GRAFANA_CLOUD_API_KEY")
+    }
+  }
+}
+
+// ============================================
+// PROMETHEUS FEDERATION
+// ============================================
+
+prometheus.scrape "local_prometheus" {
+  targets = [
+    {
+      "__address__" = "prometheus:9090",
+      "job" = "federated-prometheus",
+    },
+  ]
+
+  metrics_path = "/federate"
+  params = {
+    "match[]" = ["{job=~\".+\"}"],
+  }
+
+  scrape_interval = "15s"
+
+  forward_to = [
+    prometheus.remote_write.cloud.receiver,
+  ]
+}

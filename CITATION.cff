@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite this release."
+title: "A Modular Foundation for Infrastructure Monitoring and Vulnerability Assessment"
+type: software
+authors:
+  - family-names: Murphy
+    given-names: Joshua
+version: "1.0.0-capstone"
+date-released: "2026-12-09"
+repository-code: "https://github.com/Kikoria/small-business-cloud-monitoring-security"
+url: "https://github.com/Kikoria/small-business-cloud-monitoring-security/releases/tag/v1.0.0-capstone"
+keywords:
+  - cybersecurity
+  - cloud migration
+  - infrastructure monitoring
+  - vulnerability assessment
+  - endpoint identity
+  - regression testing
+  - automation

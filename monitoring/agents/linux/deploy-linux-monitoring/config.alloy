@@ -1,0 +1,31 @@
+// Collect local Linux endpoint metrics.
+prometheus.scrape "linux_endpoint" {
+    targets = [{
+        "__address__" = "127.0.0.1:9100",
+        "instance"    = constants.hostname,
+        "hostname"    = constants.hostname,
+        "os"          = "linux",
+    }]
+
+    job_name        = "linux"
+    scrape_interval = "15s"
+
+    forward_to = [prometheus.remote_write.cloud.receiver]
+}
+
+// Forward metrics directly to Grafana Cloud.
+prometheus.remote_write "cloud" {
+    external_labels = {
+        customer_id = sys.env("CUSTOMER_ID"),
+        environment = sys.env("ENVIRONMENT"),
+    }
+
+    endpoint {
+        url = sys.env("PROMETHEUS_REMOTE_WRITE_URL")
+
+        basic_auth {
+            username = sys.env("PROMETHEUS_USERNAME")
+            password = sys.env("GRAFANA_CLOUD_API_KEY")
+        }
+    }
+}

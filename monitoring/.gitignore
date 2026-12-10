@@ -1,0 +1,17 @@
+
+.env
+.env.*
+!.env.example
+
+# Local persistent data
+prometheus_data/
+alloy_data/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+
+credentials.env

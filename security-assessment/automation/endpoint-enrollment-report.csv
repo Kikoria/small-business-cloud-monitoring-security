@@ -1,0 +1,3 @@
+﻿"Hostname","IP","OS","ValidIP","NetworkApproved","ScanAuthorized","EnrollmentStatus","IdentityValue","SampleTimestamp","SampleAgeSeconds","CollectionTimestamp","CollectionAgeSeconds","CollectionSampleTimestamp","CollectionSampleAgeSeconds"
+"Ubuntu-Test","192.168.86.39","linux","True","True","False","PENDING_APPROVAL","1","1796875968.757","9.6","1796875908","70.36","1796875968.757","9.6"
+"KIKORIO","192.168.86.225","windows","True","True","True","APPROVED","1","1796875959.557","18.8","1796875806","172.36","1796875959.557","18.8"

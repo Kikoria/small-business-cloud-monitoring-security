@@ -1,0 +1,52 @@
+{
+    "schema_version":  1,
+    "paths":  {
+                  "state":  "state",
+                  "output":  "output",
+                  "logs":  "output/logs",
+                  "audit":  "output/audit"
+              },
+    "grafana":  {
+                    "query_url":  null,
+                    "authentication":  {
+                                           "provider":  "windows_credential_manager",
+                                           "reference":  "Greenbone-Grafana-Inventory"
+                                       },
+                    "timeout_seconds":  60
+                },
+    "greenbone":  {
+                      "connection":  {
+                                         "transport":  "unix_socket",
+                                         "socket_path":  "/run/gvmd/gvmd.sock",
+                                         "timeout_seconds":  60
+                                     },
+                      "credentials":  {
+                                          "inventory":  {
+                                                            "provider":  "windows_credential_manager",
+                                                            "reference":  "Greenbone-Inventory-Reader"
+                                                        },
+                                          "provisioning":  {
+                                                               "provider":  "windows_credential_manager",
+                                                               "reference":  "Greenbone-Scan-Provisioner"
+                                                           },
+                                          "assessment":  {
+                                                             "provider":  "windows_credential_manager",
+                                                             "reference":  "Greenbone-Scan-Provisioner"
+                                                         },
+                                          "reporting":  {
+                                                            "provider":  "windows_credential_manager",
+                                                            "reference":  "Greenbone-Report-Reader"
+                                                        }
+                                      }
+                  },
+    "runtime":  {
+                    "adapter":  "docker_compose",
+                    "compose_project_directory":  "C:\\greenbone-openvas",
+                    "tools_service":  "gvm-tools"
+                },
+    "logging":  {
+                    "level":  "INFO",
+                    "redact_secrets":  true,
+                    "structured_output":  true
+                }
+}

@@ -1,0 +1,28 @@
+{
+    "schema_version":  1,
+    "runtime":  {
+                    "provider":  "docker",
+                    "image_reference":  "enterprise-automation-runtime:0.1.0",
+                    "image_id":  "sha256:4c18525e14bf6b9eae9433b52871211b6012c99965258163667ef8dc7db2d2c3",
+                    "python_executable":  "python3",
+                    "pull_policy":  "never",
+                    "require_non_root":  true
+                },
+    "dependencies":  {
+                         "inventory_path":  "deploy/containers/automation-runtime/requirements.resolved.txt",
+                         "inventory_sha256":  "97f30593d787d4e6d3380d536fb75da28301ea688b72c4cf0411e36e1d1b8812",
+                         "hash_locked":  false
+                     },
+    "execution":  {
+                      "read_only_root_filesystem":  true,
+                      "drop_all_capabilities":  true,
+                      "no_new_privileges":  true,
+                      "default_network":  "none"
+                  },
+    "operational":  {
+                        "enabled":  false,
+                        "live_authentication_enabled":  false,
+                        "permission_application_enabled":  false,
+                        "assessment_execution_enabled":  false
+                    }
+}
